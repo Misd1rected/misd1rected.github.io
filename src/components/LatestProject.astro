@@ -3,10 +3,11 @@ import { SITE } from "@/consts"
 import GitHub from "@/assets/icons/github.svg"
 
 const username = new URL(SITE.github).pathname.split("/")[1]
-const endpoint = `https://api.github.com/users/${username}/repos?sort=pushed&direction=desc&per_page=2`
+const excludedRepos = [username.toLowerCase(), `${username.toLowerCase()}.github.io`]
+const endpoint = `https://api.github.com/users/${username}/repos?sort=pushed&direction=desc&per_page=${excludedRepos.length + 1}`
 ---
 
-<div data-latest-project={endpoint} data-profile={SITE.github} data-excluded-repo="misd1rected">
+<div data-latest-project={endpoint} data-profile={SITE.github} data-excluded-repos={excludedRepos.join(",")}>
   <div class="project-row" data-project-row hidden>
     <a class="project-title" data-repo-link>
       <span data-repo-name></span>
@@ -112,7 +113,8 @@ const endpoint = `https://api.github.com/users/${username}/repos?sort=pushed&dir
     const separator = project.querySelector<HTMLElement>("[data-separator]")!
     const state = project.querySelector<HTMLElement>("[data-repo-state]")!
     const github = project.querySelector<HTMLAnchorElement>("[data-github-link]")!
-    const { latestProject, profile, excludedRepo } = project.dataset
+    const { latestProject, profile } = project.dataset
+    const excludedRepos = new Set(project.dataset.excludedRepos?.split(","))
     if (latestProject && profile) {
       fetch(latestProject, { signal: AbortSignal.timeout(5000) })
         .then(async (response) => {
@@ -122,7 +124,7 @@ const endpoint = `https://api.github.com/users/${username}/repos?sort=pushed&dir
           const repo = repos.find((entry) =>
             typeof entry?.name === "string" &&
             entry.name.length > 0 &&
-            entry.name.toLowerCase() !== excludedRepo,
+            !excludedRepos.has(entry.name.toLowerCase()),
           )
           if (repo) {
             link.href = `${profile}/${encodeURIComponent(repo.name)}`

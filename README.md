@@ -10,7 +10,7 @@ Write notes in `src/content/notes/` using the same frontmatter. Notes appear und
 
 To show a thumbnail in the Posts listing, place an image beside the Markdown file and add `image: ./cover.png` to the frontmatter. Notes previews use the title and description.
 
-Projects shows the public repository most recently pushed to on the GitHub profile configured in `src/consts.ts`, excluding the `Misd1rected` profile repository.
+Projects shows the public repository most recently pushed to on the GitHub profile configured in `src/consts.ts`, excluding the profile and GitHub Pages repositories.
 
 ## GitHub Pages deployment
 

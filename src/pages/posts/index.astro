@@ -1,0 +1,8 @@
+---
+import EntryIndex from "@/layouts/EntryIndex.astro"
+import { getPostLinks } from "@/lib/content"
+
+const entries = await getPostLinks()
+---
+
+<EntryIndex title="Posts" entries={entries} />

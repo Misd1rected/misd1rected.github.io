@@ -1,0 +1,154 @@
+---
+import MetaPost from "@/components/MetaPost.astro"
+import Layout from "@/layouts/Layout.astro"
+import { formatDate } from "@/lib/utils"
+import { Image } from "astro:assets"
+import { render, type CollectionEntry } from "astro:content"
+
+type Props = {
+  post: CollectionEntry<"blog" | "notes">
+  related?: CollectionEntry<"blog">[]
+}
+
+const { post, related = [] } = Astro.props
+const { Content } = await render(post)
+const { title, description, date, image } = post.data
+---
+
+<Layout>
+  <MetaPost slot="head" post={post} />
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      <p>{description}</p>
+    </header>
+    {image && <Image src={image} alt="" width={1200} />}
+    <prose-content><Content /></prose-content>
+  </article>
+  {related.length > 0 && (
+    <section class="related" aria-labelledby="related-heading">
+      <h2 id="related-heading">In this series</h2>
+      <ul role="list">
+        {related.map((entry) => <li><a href={`/posts/${entry.id}/`}>{entry.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+</Layout>
+
+<script>
+  const diagrams = document.querySelectorAll<HTMLElement>(".mermaid-diagram")
+
+  if (diagrams.length > 0) {
+    const { default: mermaid } = await import("mermaid")
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      htmlLabels: false,
+      flowchart: {
+        curve: "linear",
+        nodeSpacing: 14,
+        rankSpacing: 24,
+        padding: 8,
+      },
+      themeVariables: {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "16px",
+      },
+    })
+
+    for (const [index, diagram] of diagrams.entries()) {
+      try {
+        const { svg } = await mermaid.render(`article-diagram-${index}`, diagram.textContent ?? "")
+        diagram.innerHTML = svg
+        const rendered = diagram.querySelector("svg")
+        if (rendered?.viewBox.baseVal.width) {
+          rendered.style.inlineSize = `${rendered.viewBox.baseVal.width}px`
+        }
+      } catch {
+        // Keep the Markdown source visible if a diagram cannot render.
+      }
+    }
+  }
+</script>
+
+<style>
+  header {
+    margin-block-end: 1.5rem;
+  }
+
+  h1 {
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.25;
+    margin-block-end: 0.375rem;
+  }
+
+  time {
+    color: var(--muted-foreground);
+    font-size: var(--step--1);
+  }
+
+  header p {
+    margin-block-start: 0.625rem;
+  }
+
+  img {
+    margin-block-end: 1.5rem;
+  }
+
+  .related {
+    margin-block-start: 2rem;
+  }
+
+  .related a {
+    --underline: var(--muted-foreground);
+  }
+
+  :global(.mermaid-diagram) {
+    --diagram-node: light-dark(#fffcf0, #1c1b1a);
+    --diagram-decision: light-dark(#f2f0e5, #282726);
+    --diagram-line: light-dark(#6f6e69, #9f9d96);
+    overflow-x: auto;
+  }
+
+  :global(.mermaid-diagram svg) {
+    display: block;
+    max-inline-size: none !important;
+    block-size: auto;
+    margin-inline: auto;
+  }
+
+  :global(.mermaid-diagram svg .node),
+  :global(.mermaid-diagram svg .node .label-container) {
+    filter: none !important;
+  }
+
+  :global(.mermaid-diagram svg .node .label-container) {
+    fill: var(--diagram-node) !important;
+    stroke: var(--diagram-line) !important;
+  }
+
+  :global(.mermaid-diagram svg .node polygon.label-container) {
+    fill: var(--diagram-decision) !important;
+  }
+
+  :global(.mermaid-diagram svg text) {
+    fill: var(--foreground) !important;
+  }
+
+  :global(.mermaid-diagram svg .flowchart-link) {
+    stroke: var(--diagram-line) !important;
+  }
+
+  :global(.mermaid-diagram svg marker path) {
+    fill: var(--diagram-line) !important;
+    stroke: var(--diagram-line) !important;
+  }
+
+  :global(.mermaid-diagram svg .edgeLabel rect) {
+    fill: var(--background) !important;
+    opacity: 1 !important;
+  }
+</style>

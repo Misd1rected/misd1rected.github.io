@@ -1,26 +1,13 @@
 ---
+import LatestProject from "@/components/LatestProject.astro"
 import MetaPage from "@/components/MetaPage.astro"
-import ProjectCard from "@/components/ProjectCard.astro"
 import Layout from "@/layouts/Layout.astro"
-import { getCollection } from "astro:content"
-
-const projects = (await getCollection("projects")).sort(
-  (a, b) =>
-    (b.data.startDate?.getTime() ?? 0) - (a.data.startDate?.getTime() ?? 0),
-)
 ---
 
 <Layout>
   <MetaPage slot="head" title="Projects" />
-  <ul>
-    {projects.map((project) => <ProjectCard project={project} />)}
-  </ul>
+  <section class="entry-panel" aria-labelledby="projects-heading">
+    <h1 id="projects-heading">Projects</h1>
+    <LatestProject />
+  </section>
 </Layout>
-
-<style>
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-m);
-  }
-</style>

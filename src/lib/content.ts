@@ -26,26 +26,26 @@ export async function getSubposts(): Promise<
   return Map.groupBy(posts, (post) => post.id.split("/")[0])
 }
 
-export async function getTags(): Promise<
-  Map<string, CollectionEntry<"blog">[]>
-> {
-  const posts = await getPosts()
-  const series = await getSubposts()
-  const tags = new Map<string, CollectionEntry<"blog">[]>()
-  for (const post of posts) {
-    const chain = [post, ...(series.get(post.id) ?? [])]
-    for (const tag of new Set(
-      chain.flatMap((entry) => entry.data.tags ?? []),
-    )) {
-      const tagged = tags.get(tag)
-      if (tagged) tagged.push(post)
-      else tags.set(tag, [post])
-    }
-  }
-  return new Map(
-    [...tags].sort(
-      ([a, postsA], [b, postsB]) =>
-        postsB.length - postsA.length || a.localeCompare(b),
-    ),
-  )
+export async function getPostLinks() {
+  return (await getPosts()).map(({ id, data }) => ({
+    title: data.title,
+    href: `/posts/${id}/`,
+    description: data.description,
+    date: data.date,
+    image: data.image,
+  }))
+}
+
+export async function getNotes() {
+  const notes = await getCollection("notes", ({ data }) => !data.draft)
+  return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+}
+
+export async function getNoteLinks() {
+  return (await getNotes()).map(({ id, data }) => ({
+    title: data.title,
+    href: `/notes/${id}/`,
+    description: data.description,
+    date: data.date,
+  }))
 }

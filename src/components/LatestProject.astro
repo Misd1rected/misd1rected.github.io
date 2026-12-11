@@ -1,0 +1,148 @@
+---
+import { SITE } from "@/consts"
+import GitHub from "@/assets/icons/github.svg"
+
+const username = new URL(SITE.github).pathname.split("/")[1]
+const endpoint = `https://api.github.com/users/${username}/repos?sort=pushed&direction=desc&per_page=2`
+---
+
+<div data-latest-project={endpoint} data-profile={SITE.github} data-excluded-repo="misd1rected">
+  <div class="project-row" data-project-row hidden>
+    <a class="project-title" data-repo-link>
+      <span data-repo-name></span>
+      <span class="project-arrow" aria-hidden="true">↗</span>
+    </a>
+    <p class="project-description" data-description></p>
+    <div class="project-details">
+      <p class="project-meta">
+        <span class="project-language" data-language></span>
+        <span aria-hidden="true" data-separator>·</span>
+        <span data-repo-state></span>
+      </p>
+      <a class="project-github" data-github-link aria-label="View source on GitHub" hidden>
+        <GitHub aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+  <p class="project-meta" role="status" data-status></p>
+</div>
+
+<style>
+  .project-row {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .project-title {
+    justify-self: start;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  .project-arrow,
+  .project-description,
+  .project-meta,
+  .project-github {
+    color: var(--muted-foreground);
+  }
+
+  .project-description {
+    font-size: var(--step--1);
+  }
+
+  .project-description:empty,
+  [data-status]:empty {
+    display: none;
+  }
+
+  .project-details,
+  .project-meta,
+  .project-language {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .project-details {
+    justify-content: space-between;
+  }
+
+  .project-meta,
+  .project-arrow {
+    font-size: 0.875rem;
+  }
+
+  .project-meta {
+    flex-wrap: wrap;
+  }
+
+  .project-language::before {
+    content: "";
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    border-radius: 50%;
+    background: var(--language-color, var(--ring));
+  }
+
+  [data-language="JavaScript"] { --language-color: light-dark(#ad8301, #d0a215); }
+  [data-language="C++"] { --language-color: light-dark(#a02f6f, #ce5d97); }
+  [data-language="C#"] { --language-color: light-dark(#66800b, #879a39); }
+
+  .project-github {
+    padding: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .project-github:hover {
+    color: var(--foreground);
+  }
+</style>
+
+<script>
+  const project = document.querySelector<HTMLElement>("[data-latest-project]")
+  const link = project?.querySelector<HTMLAnchorElement>("[data-repo-link]")
+  const description = project?.querySelector<HTMLElement>("[data-description]")
+  const status = project?.querySelector<HTMLElement>("[data-status]")
+
+  if (project && link && description && status) {
+    const row = project.querySelector<HTMLElement>("[data-project-row]")!
+    const name = project.querySelector<HTMLElement>("[data-repo-name]")!
+    const language = project.querySelector<HTMLElement>("[data-language]")!
+    const separator = project.querySelector<HTMLElement>("[data-separator]")!
+    const state = project.querySelector<HTMLElement>("[data-repo-state]")!
+    const github = project.querySelector<HTMLAnchorElement>("[data-github-link]")!
+    const { latestProject, profile, excludedRepo } = project.dataset
+    if (latestProject && profile) {
+      fetch(latestProject, { signal: AbortSignal.timeout(5000) })
+        .then(async (response) => {
+          if (!response.ok) throw new Error(`GitHub returned ${response.status}`)
+          const repos = await response.json()
+          if (!Array.isArray(repos)) throw new Error("Invalid GitHub response")
+          const repo = repos.find((entry) =>
+            typeof entry?.name === "string" &&
+            entry.name.length > 0 &&
+            entry.name.toLowerCase() !== excludedRepo,
+          )
+          if (repo) {
+            link.href = `${profile}/${encodeURIComponent(repo.name)}`
+            name.textContent = repo.name
+            description.textContent = typeof repo.description === "string" ? repo.description : ""
+            const repoLanguage = typeof repo.language === "string" ? repo.language : ""
+            language.textContent = repoLanguage
+            language.dataset.language = repoLanguage
+            language.hidden = !repoLanguage
+            separator.hidden = !repoLanguage
+            state.textContent = repo.archived ? "Archived" : "Public repository"
+            github.href = link.href
+            github.hidden = false
+            row.hidden = false
+          }
+          status.textContent = ""
+        })
+        .catch(() => {
+          status.textContent = "Couldn’t load the latest repository."
+        })
+    }
+  }
+</script>

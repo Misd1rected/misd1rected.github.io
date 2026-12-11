@@ -1,0 +1,16 @@
+---
+import Article from "@/layouts/Article.astro"
+import { getNotes } from "@/lib/content"
+import type { InferGetStaticPropsType } from "astro"
+
+export async function getStaticPaths() {
+  return (await getNotes()).map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+---
+
+<Article {...Astro.props} />

@@ -1,0 +1,19 @@
+---
+import Article from "@/layouts/Article.astro"
+import { getPosts, getSubposts } from "@/lib/content"
+import type { InferGetStaticPropsType } from "astro"
+
+export async function getStaticPaths() {
+  const [posts, series] = await Promise.all([getPosts(), getSubposts()])
+  return posts.flatMap((parent) => {
+    const chain = [parent, ...(series.get(parent.id) ?? [])]
+    return chain.map((post) => ({
+      params: { id: post.id },
+      props: { post, related: chain.filter((entry) => entry.id !== post.id) },
+    }))
+  })
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+---
+
+<Article {...Astro.props} />

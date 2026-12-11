@@ -1,0 +1,17 @@
+---
+import EntryList from "@/components/EntryList.astro"
+import MetaPage from "@/components/MetaPage.astro"
+import Layout from "@/layouts/Layout.astro"
+import type { ComponentProps } from "astro/types"
+
+type Props = ComponentProps<typeof EntryList> & { title: string }
+const { title, entries } = Astro.props
+---
+
+<Layout>
+  <MetaPage slot="head" title={title} />
+  <section class="entry-panel" aria-labelledby="entry-index-title">
+    <h1 id="entry-index-title">{title}</h1>
+    <EntryList entries={entries} />
+  </section>
+</Layout>

@@ -8,6 +8,8 @@ description: >-
   An analysis of digitally signed Windows kernel drivers, user-mode
   communication interfaces, historical vulnerabilities, and the security
   implications of privileged driver functionality.
+image: ./cover.png
+publisherAssets: []
 ---
 
 A digitally signed Windows kernel driver is not necessarily a secure driver. Code signing establishes provenance and integrity, but does not guarantee that privileged interfaces enforce appropriate authorization or validate untrusted input.

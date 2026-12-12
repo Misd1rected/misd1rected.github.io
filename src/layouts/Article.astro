@@ -6,7 +6,7 @@ import { Image } from "astro:assets"
 import { render, type CollectionEntry } from "astro:content"
 
 type Props = {
-  post: CollectionEntry<"blog" | "notes">
+  post: CollectionEntry<"blog" | "notes" | "projects">
   related?: CollectionEntry<"blog">[]
 }
 
@@ -22,6 +22,7 @@ const { title, description, date, image } = post.data
       <h1>{title}</h1>
       <time datetime={date.toISOString()}>{formatDate(date)}</time>
       <p>{description}</p>
+      {post.collection === "projects" && post.data.projectUrl && <p><a href={post.data.projectUrl}>Project website</a></p>}
     </header>
     {image && <Image src={image} alt="" width={1200} />}
     <prose-content><Content /></prose-content>

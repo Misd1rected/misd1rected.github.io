@@ -5,7 +5,7 @@ import { isSubpost } from "@/lib/utils"
 export const pageTitle = (title: string) => `${title} | ${SITE.title}`
 
 export async function getPosts(): Promise<CollectionEntry<"blog">[]> {
-  const posts = await getCollection("blog", ({ data }) => !data.draft)
+  const posts = await getCollection("blog", ({ data }) => (import.meta.env.DEV || !data.draft))
   return posts
     .filter((post) => !isSubpost(post.id))
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -16,7 +16,7 @@ export async function getSubposts(): Promise<
 > {
   const posts = await getCollection(
     "blog",
-    ({ id, data }) => !data.draft && id.split("/").length === 2,
+    ({ id, data }) => (import.meta.env.DEV || !data.draft) && id.split("/").length === 2,
   )
   posts.sort(
     (a, b) =>
@@ -37,8 +37,13 @@ export async function getPostLinks() {
 }
 
 export async function getNotes() {
-  const notes = await getCollection("notes", ({ data }) => !data.draft)
+  const notes = await getCollection("notes", ({ data }) => (import.meta.env.DEV || !data.draft))
   return notes.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+}
+
+export async function getProjects() {
+  const projects = await getCollection("projects", ({ data }) => import.meta.env.DEV || !data.draft)
+  return projects.sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
 }
 
 export async function getNoteLinks() {

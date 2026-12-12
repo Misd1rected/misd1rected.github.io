@@ -39,4 +39,11 @@ const notes = defineCollection({
   schema: articleSchema,
 })
 
-export const collections = { blog, notes, authors }
+const projects = defineCollection({
+  loader: glob({ pattern: "**/[^_]*.md", base: "./src/content/projects" }),
+  schema: (context) => articleSchema(context).extend({
+    projectUrl: z.url({ protocol: /^https?$/ }).optional(),
+  }),
+})
+
+export const collections = { blog, notes, authors, projects }
